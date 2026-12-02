@@ -2568,13 +2568,18 @@ window.addEventListener('scroll', () => {
 <style>
 #hfx-scroll-progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:9999;box-shadow:0 0 12px rgba(34,211,238,.85),0 0 4px rgba(59,130,246,.6);
   background:linear-gradient(90deg,#06b6d4,#3b82f6,#67e8f9);
-  transform:scaleX(0);transform-origin:0 50%;will-change:transform;pointer-events:none}
+  transform:scaleX(0);transform-origin:0 50%;will-change:transform;pointer-events:none;opacity:0;transition:opacity .25s ease}
 @media (prefers-reduced-motion:reduce){#hfx-scroll-progress{display:none}}
 </style>
 <script type="module">
   import { animate, scroll } from "https://cdn.jsdelivr.net/npm/motion@14.14.0/+esm";
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    scroll(animate("#hfx-scroll-progress", { scaleX: [0, 1] }, { ease: "linear" }));
+  const bar = document.getElementById("hfx-scroll-progress");
+  if (bar && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    scroll(animate(bar, { scaleX: [0, 1] }, { ease: "linear" }));
+    // reveal only once Motion owns the transform, so there is no full-width flash
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { bar.style.opacity = "1"; });
+    });
   }
 </script>
 </body>
